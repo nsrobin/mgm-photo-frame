@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Managerium Photo Frame</title>
+<link rel="icon" href="icon.png">
+<meta name="description" content="Add the Managerium frame to your profile photo and download it in high quality.">
+<meta property="og:title" content="Managerium Profile Photo Frame">
+<meta property="og:description" content="Add the Managerium frame to your profile photo and download it in high quality.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, corporate, one clear job: put your photo in the Managerium frame.
+   IDEA: an ID-card printing desk: the framed photo is the card on the desk.
+   PICTURE: the live 2160 frame preview, large, at the top.
+   COLOUR and TYPE: Managerium navy #142B55 field, white card, gold #FFC928 accent; Barlow.
+   LAYOUT: navy band with title, preview + controls side by side, stacked under 820px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EEF3F9,#0B1730);--card:light-dark(#FFFFFF,#13264A);--ink:light-dark(#142B55,#EAF1FB);
+  --muted:light-dark(#4A5E80,#A9BBD6);--line:light-dark(#D5DFEC,#27406B);
+  --navy:#142B55;--blue:#1D4F91;--bright:#0879D9;--gold:#FFC928}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(120deg,var(--navy),var(--blue) 70%,var(--bright));color:#fff;
+  padding:22px max(5vw,16px) 92px;border-bottom:4px solid var(--gold)}
+header .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px}
+header img{width:52px;height:52px;border-radius:12px;flex:none;box-shadow:0 4px 14px #0004}
+h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+header p{margin:4px 0 0;color:#D6E4F7;font-size:16px}
+.top{margin-bottom:18px}.back{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px 0 14px;border-radius:999px;background:#fff;color:#142B55;border:2px solid var(--gold);font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 6px 18px #0a1a3a55;transition:background .15s,transform .15s}
+.back svg{width:20px;height:20px;flex:none}
+.back:hover{background:var(--gold);transform:translateX(-2px)}.back:active{transform:none}.back:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.back{transition:none}.back:hover{transform:none}}
+main{max-width:1180px;margin:-70px auto 0;padding:0 max(5vw,16px) 48px;display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px #0a1a3a22}
+.stage{padding:16px}
+.view{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab;
+  background:repeating-conic-gradient(light-dark(#E7EDF5,#1B3058) 0 25%,light-dark(#F6F9FC,#152A50) 0 50%) 0 0/28px 28px}
+.view.drag{cursor:grabbing}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view.circle canvas{clip-path:circle(50% at 50% 50%)}
+.drop{position:absolute;inset:18% 12%;display:grid;place-items:center;text-align:center;border:2px dashed var(--bright);
+  border-radius:16px;background:light-dark(#ffffffd9,#0b1730d9);color:var(--ink);padding:16px;cursor:pointer}
+.drop b{display:block;font-size:20px}.drop span{color:var(--muted);font-size:15px}
+.view.has .drop{display:none}.view.over .drop{background:light-dark(#E3F0FF,#183667)}
+.hint{margin:10px 2px 0;color:var(--muted);font-size:14px;text-align:center}
+.side{padding:22px;display:grid;gap:18px}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.n{width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:800}
+:root[data-theme=dark] .n{background:var(--gold);color:var(--navy)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .n{background:var(--gold);color:var(--navy)}}
+.step h2{margin:4px 0 8px;font-size:19px;line-height:1.2}
+.btn{appearance:none;border:0;border-radius:12px;min-height:46px;padding:10px 18px;font:600 16px Barlow,sans-serif;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--bright);color:#fff}.pri:hover{background:var(--blue)}
+.gold{background:var(--gold);color:var(--navy);width:100%;font-size:18px;font-weight:800}
+.gold:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.z{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px;color:var(--muted)}
+input[type=range]{width:100%;height:44px;accent-color:var(--bright)}
+.sw{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;min-height:44px}
+.sw input{width:20px;height:20px;accent-color:var(--bright)}
+.msg{font-size:14px;color:var(--muted);min-height:1.4em;margin:8px 0 0}
+.msg.err{color:#C62828}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.note a{color:var(--bright)}
+#saveBox{position:fixed;inset:0;background:#06102399;display:none;place-items:center;padding:16px;z-index:9}
+#saveBox.on{display:grid}
+#saveBox .card{padding:18px;max-width:460px;width:100%;text-align:center}
+#saveBox img{width:100%;border-radius:10px;display:block;margin:10px 0}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.view{max-width:min(100%,calc(100svh - 60px));margin-inline:auto}}
+@media(max-width:480px){header{padding-bottom:84px}main{gap:16px}.stage{padding:10px}.side{padding:18px}}
+@media(prefers-reduced-motion:no-preference){.gold:not(:disabled){transition:transform .15s}.gold:not(:disabled):hover{transform:translateY(-1px)}}
+
+/* success toast */
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:12px;
+  width:min(440px,calc(100vw - 24px));padding:14px 14px 14px 16px;border-radius:16px;background:var(--card);color:var(--ink);
+  border:1px solid light-dark(#CDEBD6,#1F5A35);box-shadow:0 14px 40px #0a1a3a40;transform:translate(-50%,140%);opacity:0;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast .tick{flex:none;width:40px;height:40px;border-radius:50%;background:#16A34A;display:grid;place-items:center;box-shadow:0 0 0 6px #16A34A22}
+.toast .tick svg{width:22px;height:22px}
+.toast .tick path{stroke-dasharray:24;stroke-dashoffset:24}
+.toast.on .tick path{animation:draw .45s .2s ease-out forwards}
+.toast b{display:block;font-size:17px;line-height:1.25}
+.toast span.sub{display:block;font-size:14px;color:var(--muted);line-height:1.35}
+.toast .x{margin-left:auto;flex:none;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}
+.toast .x:hover{background:light-dark(#EEF3F9,#1B3058)}.toast .x:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.toast{transition:opacity .2s;transform:translate(-50%,0)}.toast .tick path{animation:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header><div class="in top"><a class="back" href="index.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All templates</a></div><div class="in">
+  <img src="icon.png" alt="Managerium">
+  <div><h1>Managerium profile photo frame</h1>
+  <p>Add your photo, fit it in the frame, and download a ready-to-post profile picture.</p></div>
+</div></header>
+
+<main>
+  <section class="card stage">
+    <div class="view" id="view">
+      <canvas id="cv" width="2160" height="2160" aria-label="Framed photo preview"></canvas>
+      <div class="drop" id="drop" role="button" tabindex="0"><div><b>Choose your photo</b><span>or drag and drop it here</span></div></div>
+    </div>
+    <p class="hint" id="hint">Downloads as a high-quality 2160 x 2160 PNG. Your photo stays on your device. Nothing is uploaded.</p>
+  </section>
+
+  <section class="card side">
+    <div class="step"><div class="n">1</div><div>
+      <h2>Add your photo</h2>
+      <div class="row">
+        <button class="btn pri" id="pick">Choose photo</button>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+    </div></div>
+
+    <div class="step"><div class="n">2</div><div>
+      <h2>Fit it in the frame</h2>
+      <label class="z">Zoom <input type="range" id="zoom" min="0.3" max="4" step="0.01" value="1" disabled><output id="zv">100%</output></label>
+      <div class="row">
+        <button class="btn ghost" id="reset" disabled>Re-centre</button>
+        <label class="sw"><input type="checkbox" id="circ"> Preview as Facebook circle</label>
+      </div>
+      <p class="msg">Drag the photo to move it. Scroll or pinch to zoom. Go below 100% to fit more of the photo; any space around it is filled white.</p>
+    </div></div>
+
+    <div class="step"><div class="n">3</div><div>
+      <h2>Download</h2>
+      <button class="btn gold" id="dl" disabled>Download framed photo</button>
+      <p class="msg" id="status"></p>
+    </div></div>
+
+    <div class="note">Then on Facebook, go to your profile, tap your profile picture, choose <b>Choose profile picture</b> and upload the downloaded image.
+      <div class="row" style="margin-top:10px" hidden><button class="btn ghost" id="blank">Download blank frame (PNG)</button></div>
+    </div>
+  </section>
+</main>
+
+<div id="saveBox"><div class="card">
+  <b>Save your picture</b>
+  <img id="saveImg" alt="Framed photo">
+  <p class="msg">Press and hold (phone) or right-click (computer) the image and choose Save image.</p>
+  <button class="btn ghost" id="closeBox">Close</button>
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+  <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <span><b id="toastTitle">Downloaded successfully!</b><span class="sub" id="toastSub"></span></span>
+  <button class="x" id="toastClose" aria-label="Close message">&times;</button>
+</div>
+
+<script>
+{
+// Success toast with a green tick
+const toast = document.getElementById('toast');
+let toastTimer = 0;
+function showToast(sub) {
+  document.getElementById('toastSub').textContent = sub;
+  toast.classList.remove('on'); void toast.offsetWidth;     // restart the tick animation
+  toast.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('on'), 5000);
+}
+document.getElementById('toastClose').onclick = () => { clearTimeout(toastTimer); toast.classList.remove('on'); };
+const S = 2160; // export size: 2160 x 2160 px
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const view = document.getElementById('view'), file = document.getElementById('file');
+const zoom = document.getElementById('zoom'), zv = document.getElementById('zv');
+const dl = document.getElementById('dl'), status = document.getElementById('status');
+const frame = new Image();
+let work = null, pending = false;
+function requestDraw() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; draw(); }); } }
+let photo = null, base = 1, z = 1, ox = 0, oy = 0, downloads = null;
+
+frame.onload = draw;
+frame.src = 'frame.png';
+
+function clamp() {
+  if (!photo) return;
+  const w = photo.width * base * z, h = photo.height * base * z;
+  // Larger than the canvas: no gaps at the edges. Smaller: keep it fully inside.
+  ox = w >= S ? Math.min(0, Math.max(S - w, ox)) : Math.max(0, Math.min(S - w, ox));
+  oy = h >= S ? Math.min(0, Math.max(S - h, oy)) : Math.max(0, Math.min(S - h, oy));
+}
+function draw() {
+  ctx.clearRect(0, 0, S, S);
+  if (photo) {
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, S, S);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(work || photo, ox, oy, photo.width * base * z, photo.height * base * z);
+  }
+  if (frame.complete && frame.naturalWidth) ctx.drawImage(frame, 0, 0, S, S);
+}
+function setZoom(nz, cx = S / 2, cy = S / 2) {
+  nz = Math.min(4, Math.max(0.3, nz));
+  const k = nz / z;
+  ox = cx - (cx - ox) * k; oy = cy - (cy - oy) * k; z = nz;
+  zoom.value = z; zv.textContent = Math.round(z * 100) + '%';
+  clamp(); requestDraw();
+}
+function centre() {
+  z = 1; base = Math.max(S / photo.width, S / photo.height);
+  ox = (S - photo.width * base) / 2; oy = (S - photo.height * base) / 2;
+  zoom.value = 1; zv.textContent = '100%'; draw();
+}
+function load(f) {
+  if (!f || !f.type.startsWith('image/')) { status.textContent = 'Please choose an image file (JPG or PNG).'; return; }
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    photo = img;
+    // Lighter copy for the live preview only; the download always uses the full original.
+    const m = Math.max(img.width, img.height), cap = 3000;
+    if (m > cap) {
+      work = document.createElement('canvas');
+      work.width = Math.round(img.width * cap / m); work.height = Math.round(img.height * cap / m);
+      const g = work.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, work.width, work.height);
+    } else work = null;
+    centre();
+    view.classList.add('has');
+    zoom.disabled = false; document.getElementById('reset').disabled = false; dl.disabled = false;
+    status.className = 'msg';
+    status.textContent = Math.min(img.width, img.height) < 1080
+      ? 'This photo is small (' + img.width + ' x ' + img.height + ' px), so the result may look soft. A larger original photo will look sharper.'
+      : '';
+  };
+  img.onerror = () => { status.textContent = 'That image could not be opened. Try a JPG or PNG.'; };
+  img.src = url;
+}
+
+document.getElementById('pick').onclick = () => file.click();
+const drop = document.getElementById('drop');
+drop.onclick = () => file.click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } };
+file.onchange = () => { load(file.files[0]); file.value = ''; };
+view.addEventListener('dragover', e => { e.preventDefault(); view.classList.add('over'); });
+view.addEventListener('dragleave', () => view.classList.remove('over'));
+view.addEventListener('drop', e => { e.preventDefault(); view.classList.remove('over'); load(e.dataTransfer.files[0]); });
+
+zoom.oninput = () => setZoom(+zoom.value);
+document.getElementById('reset').onclick = () => photo && centre();
+document.getElementById('circ').onchange = e => view.classList.toggle('circle', e.target.checked);
+
+// Drag and pinch
+const pts = new Map(); let pinch0 = 0, z0 = 1;
+const scale = () => S / view.clientWidth;
+function local(e) { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * scale(), (e.clientY - r.top) * scale()]; }
+view.addEventListener('pointerdown', e => {
+  if (!photo) return;
+  view.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); view.classList.add('drag');
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = z; }
+});
+view.addEventListener('pointermove', e => {
+  if (!photo || !pts.has(e.pointerId)) return;
+  const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 1) {
+    ox += (e.clientX - prev[0]) * scale(); oy += (e.clientY - prev[1]) * scale(); clamp(); requestDraw();
+  } else if (pts.size === 2 && pinch0) {
+    const [a, b] = [...pts.values()];
+    const r = view.getBoundingClientRect();
+    const cx = ((a[0] + b[0]) / 2 - r.left) * scale(), cy = ((a[1] + b[1]) / 2 - r.top) * scale();
+    setZoom(z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0, cx, cy);
+  }
+});
+const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; if (!pts.size) view.classList.remove('drag'); };
+view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+view.addEventListener('wheel', e => { if (!photo) return; e.preventDefault(); const [x, y] = local(e); setZoom(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08), x, y); }, { passive: false });
+
+// Saving
+const box = document.getElementById('saveBox'), boxImg = document.getElementById('saveImg');
+let resetOnClose = false;
+document.getElementById('closeBox').onclick = () => { box.classList.remove('on'); if (resetOnClose) { resetOnClose = false; resetForm(); } };
+function showFallback(blob) { boxImg.src = URL.createObjectURL(blob); box.classList.add('on'); }
+async function offer(blob, name) {
+  status.className = 'msg';
+  if (!downloads) {
+    // Normal website (e.g. GitHub Pages): use the browser's own download.
+    if (!(window.claude && claude.use)) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      status.textContent = 'Downloaded. Now set it as your Facebook profile picture.';
+      return 'done';
+    }
+    showFallback(blob); return 'fallback';
+  }
+  try {
+    await downloads.save({ filename: name, data: blob });
+    status.textContent = 'Saved. Now set it as your Facebook profile picture.';
+    return 'done';
+  } catch (err) {
+    const c = err && err.code;
+    if (c === 'declined') status.textContent = 'Download cancelled.';
+    else if (c === 'rate_limited') status.textContent = 'Please wait a moment and try again.';
+    else { showFallback(blob); return 'fallback'; }
+    return false;
+  }
+}
+function canvasBlob(c) { return new Promise(res => c.toBlob(res, 'image/png')); }
+// High-quality export: shrink big photos in halving steps (avoids jagged, grainy downscaling),
+// then draw the 2160 px frame on top. Lossless PNG.
+function stepDown(img, tw, th) {
+  let src = img, w = img.width, h = img.height;
+  while (w / 2 >= tw && h / 2 >= th) {
+    const c = document.createElement('canvas'); c.width = Math.round(w / 2); c.height = Math.round(h / 2);
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(src, 0, 0, c.width, c.height); src = c; w = c.width; h = c.height;
+  }
+  return src;
+}
+function renderExport() {
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, S, S);
+  const w = photo.width * base * z, h = photo.height * base * z;
+  g.drawImage(stepDown(photo, w, h), ox, oy, w, h);
+  g.drawImage(frame, 0, 0, S, S);
+  return c;
+}
+// After a successful download, clear everything for the next person.
+function resetForm() {
+  photo = null; work = null; z = 1; ox = oy = 0;
+  view.classList.remove('has', 'circle'); document.getElementById('circ').checked = false;
+  zoom.value = 1; zv.textContent = '100%'; zoom.disabled = true;
+  document.getElementById('reset').disabled = true; dl.disabled = true;
+  file.value = ''; draw();
+}
+dl.onclick = async () => {
+  if (!photo) return;
+  dl.disabled = true; const t = dl.textContent; dl.textContent = 'Preparing high-quality image...';
+  let result = false;
+  try { result = await offer(await canvasBlob(renderExport()), 'managerium-profile-photo.png'); }
+  finally { dl.textContent = t; dl.disabled = !photo; }
+  if (result === 'done') { resetForm(); status.textContent += ' The form is cleared for your next picture.'; showToast('Now set it as your Facebook profile picture. The form is cleared for your next picture.'); }
+  else if (result === 'fallback') resetOnClose = true;
+};
+document.getElementById('blank').onclick = async () => {
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  c.getContext('2d').drawImage(frame, 0, 0, S, S);
+  offer(await canvasBlob(c), 'managerium-photo-frame.png');
+};
+
+if (window.claude && claude.use) claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+}
+</script>
+</body>
+</html>

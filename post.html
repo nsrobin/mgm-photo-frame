@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Managerium 5 Years Post</title>
+<link rel="icon" href="icon.png">
+<meta name="description" content="Celebrate 5 successful years of Managerium: add your photo and name, and download your post.">
+<meta property="og:title" content="Managerium: 5 Years of Success">
+<meta property="og:description" content="Add your photo and name, and download your post in high quality.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;800&family=Inter:wght@400;700;800&family=Noto+Sans+Bengali:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: celebratory but tidy: put your photo and name on the 5-years post.
+   IDEA: a printed congratulation card on a desk, filled in live.
+   PICTURE: the live 2160 post preview, large, at the top.
+   COLOUR and TYPE: Managerium navy band, white card, gold accent; Barlow for the page, Inter on the post.
+   LAYOUT: navy band with title, preview + steps side by side, stacked under 820px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EEF3F9,#0B1730);--card:light-dark(#FFFFFF,#13264A);--ink:light-dark(#142B55,#EAF1FB);
+  --muted:light-dark(#4A5E80,#A9BBD6);--line:light-dark(#D5DFEC,#27406B);
+  --navy:#142B55;--blue:#1D4F91;--bright:#0879D9;--gold:#FFC928}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(120deg,var(--navy),var(--blue) 70%,var(--bright));color:#fff;
+  padding:22px max(5vw,16px) 92px;border-bottom:4px solid var(--gold)}
+header .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px}
+header img{width:52px;height:52px;border-radius:12px;flex:none;box-shadow:0 4px 14px #0004}
+h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+header p{margin:4px 0 0;color:#D6E4F7;font-size:16px}
+.top{margin-bottom:18px}.back{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px 0 14px;border-radius:999px;background:#fff;color:#142B55;border:2px solid var(--gold);font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 6px 18px #0a1a3a55;transition:background .15s,transform .15s}
+.back svg{width:20px;height:20px;flex:none}
+.back:hover{background:var(--gold);transform:translateX(-2px)}.back:active{transform:none}.back:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.back{transition:none}.back:hover{transform:none}}
+main{max-width:1180px;margin:-70px auto 0;padding:0 max(5vw,16px) 48px;display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px #0a1a3a22}
+.stage{padding:16px}
+.view{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab;
+  background:repeating-conic-gradient(light-dark(#E7EDF5,#1B3058) 0 25%,light-dark(#F6F9FC,#152A50) 0 50%) 0 0/28px 28px}
+.view.drag{cursor:grabbing}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view.circle canvas{clip-path:circle(50% at 50% 50%)}
+.drop{position:absolute;inset:18% 12%;display:grid;place-items:center;text-align:center;border:2px dashed var(--bright);
+  border-radius:16px;background:light-dark(#ffffffd9,#0b1730d9);color:var(--ink);padding:16px;cursor:pointer}
+.drop b{display:block;font-size:20px}.drop span{color:var(--muted);font-size:15px}
+.view.has .drop{display:none}.view.over .drop{background:light-dark(#E3F0FF,#183667)}
+.hint{margin:10px 2px 0;color:var(--muted);font-size:14px;text-align:center}
+.side{padding:22px;display:grid;gap:18px}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.n{width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:800}
+:root[data-theme=dark] .n{background:var(--gold);color:var(--navy)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .n{background:var(--gold);color:var(--navy)}}
+.step h2{margin:4px 0 8px;font-size:19px;line-height:1.2}
+.btn{appearance:none;border:0;border-radius:12px;min-height:46px;padding:10px 18px;font:600 16px Barlow,sans-serif;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--bright);color:#fff}.pri:hover{background:var(--blue)}
+.gold{background:var(--gold);color:var(--navy);width:100%;font-size:18px;font-weight:800}
+.gold:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.z{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px;color:var(--muted)}
+input[type=range]{width:100%;height:44px;accent-color:var(--bright)}
+.sw{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;min-height:44px}
+.sw input{width:20px;height:20px;accent-color:var(--bright)}
+.msg{font-size:14px;color:var(--muted);min-height:1.4em;margin:8px 0 0}
+.msg.err{color:#C62828}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.note a{color:var(--bright)}
+#saveBox{position:fixed;inset:0;background:#06102399;display:none;place-items:center;padding:16px;z-index:9}
+#saveBox.on{display:grid}
+#saveBox .card{padding:18px;max-width:460px;width:100%;text-align:center}
+#saveBox img{width:100%;border-radius:10px;display:block;margin:10px 0}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.view{max-width:min(100%,calc(100svh - 60px));margin-inline:auto}}
+@media(max-width:480px){header{padding-bottom:84px}main{gap:16px}.stage{padding:10px}.side{padding:18px}}
+@media(prefers-reduced-motion:no-preference){.gold:not(:disabled){transition:transform .15s}.gold:not(:disabled):hover{transform:translateY(-1px)}}
+.view{background:#fff}
+.drop{inset:auto;left:6%;top:31%;width:42%;height:47%}
+.field{display:grid;gap:6px}
+.field input{font:500 17px Barlow,sans-serif;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);
+  background:light-dark(#fff,#0E1E3C);color:var(--ink);width:100%}
+.field label{font-size:14px;font-weight:600;color:var(--muted);margin-top:4px}
+.opt{font-weight:400}.help{font-size:13px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);text-align:right;margin-top:-2px}.count.full{color:#C62828;font-weight:600}
+
+/* success toast */
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:12px;
+  width:min(440px,calc(100vw - 24px));padding:14px 14px 14px 16px;border-radius:16px;background:var(--card);color:var(--ink);
+  border:1px solid light-dark(#CDEBD6,#1F5A35);box-shadow:0 14px 40px #0a1a3a40;transform:translate(-50%,140%);opacity:0;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast .tick{flex:none;width:40px;height:40px;border-radius:50%;background:#16A34A;display:grid;place-items:center;box-shadow:0 0 0 6px #16A34A22}
+.toast .tick svg{width:22px;height:22px}
+.toast .tick path{stroke-dasharray:24;stroke-dashoffset:24}
+.toast.on .tick path{animation:draw .45s .2s ease-out forwards}
+.toast b{display:block;font-size:17px;line-height:1.25}
+.toast span.sub{display:block;font-size:14px;color:var(--muted);line-height:1.35}
+.toast .x{margin-left:auto;flex:none;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}
+.toast .x:hover{background:light-dark(#EEF3F9,#1B3058)}.toast .x:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.toast{transition:opacity .2s;transform:translate(-50%,0)}.toast .tick path{animation:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header><div class="in top"><a class="back" href="index.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All templates</a></div><div class="in">
+  <img src="icon.png" alt="Managerium">
+  <div><h1>5 years of success post</h1>
+  <p>Add your photo, name and designation, and download a ready-to-share post.</p></div>
+</div></header>
+
+<main>
+  <section class="card stage">
+    <div class="view" id="view">
+      <canvas id="cv" width="2160" height="2160" aria-label="Post preview"></canvas>
+      <div class="drop" id="drop" role="button" tabindex="0"><div><b>Choose your photo</b><span>or drag and drop it here</span></div></div>
+    </div>
+    <p class="hint">Downloads as a high-quality 2160 x 2160 PNG. Your photo stays on your device. Nothing is uploaded.</p>
+  </section>
+
+  <section class="card side">
+    <div class="step"><div class="n">1</div><div>
+      <h2>Add your photo</h2>
+      <div class="row">
+        <button class="btn pri" id="pick">Choose photo</button>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+    </div></div>
+
+    <div class="step"><div class="n">2</div><div>
+      <h2>Write your details</h2>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" type="text" maxlength="22" autocomplete="name" placeholder="e.g. Md. Nazmus Shakib">
+        <span class="count" id="nameCount">0 / 22 characters</span>
+        <label for="desig">Designation <span class="opt">(optional)</span></label>
+        <input id="desig" type="text" maxlength="32" autocomplete="organization-title" placeholder="e.g. Senior Software Engineer">
+        <span class="count" id="desigCount">0 / 32 characters</span>
+        <span class="help">Adds your designation and "Managerium" under your name.</span>
+      </div>
+    </div></div>
+
+    <div class="step"><div class="n">3</div><div>
+      <h2>Fit your photo</h2>
+      <label class="z">Zoom <input type="range" id="zoom" min="0.5" max="4" step="0.01" value="1" disabled><output id="zv">100%</output></label>
+      <div class="row"><button class="btn ghost" id="reset" disabled>Re-centre</button></div>
+      <p class="msg">Drag the photo to move it inside its frame. Scroll or pinch to zoom.</p>
+    </div></div>
+
+    <div class="step"><div class="n">4</div><div>
+      <h2>Download</h2>
+      <button class="btn gold" id="dl" disabled>Download my post</button>
+      <p class="msg" id="status"></p>
+    </div></div>
+
+    <div class="note">Then share it as a post on Facebook or LinkedIn and celebrate with the team.</div>
+  </section>
+</main>
+
+<div id="saveBox"><div class="card">
+  <b>Save your picture</b>
+  <img id="saveImg" alt="Your post">
+  <p class="msg">Press and hold (phone) or right-click (computer) the image and choose Save image.</p>
+  <button class="btn ghost" id="closeBox">Close</button>
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+  <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <span><b id="toastTitle">Downloaded successfully!</b><span class="sub" id="toastSub"></span></span>
+  <button class="x" id="toastClose" aria-label="Close message">&times;</button>
+</div>
+
+<script>
+{
+// Success toast with a green tick
+const toast = document.getElementById('toast');
+let toastTimer = 0;
+function showToast(sub) {
+  document.getElementById('toastSub').textContent = sub;
+  toast.classList.remove('on'); void toast.offsetWidth;     // restart the tick animation
+  toast.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('on'), 5000);
+}
+document.getElementById('toastClose').onclick = () => { clearTimeout(toastTimer); toast.classList.remove('on'); };
+const S = 2160;                                               // export size
+const SL = { x: 132, y: 672, w: 912, h: 1000, r: 48, b: 10 }; // photo slot on the template
+const NM = { cx: 588, base: 1800, size: 62, maxw: 1040, color: '#183870' };   // fixed size; text length is limited instead
+const DIV = { y: 1848, half: 170 };                                  // thin line under the name
+const DS = { base: 1922, size: 42, weight: 700 }, TM = { base: 1982, size: 40, weight: 400 };
+const FONT = (px, w = 800) => `${w} ${px}px Inter, "Noto Sans Bengali", sans-serif`;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const view = document.getElementById('view'), file = document.getElementById('file');
+const zoom = document.getElementById('zoom'), zv = document.getElementById('zv');
+const dl = document.getElementById('dl'), status = document.getElementById('status');
+const nameIn = document.getElementById('name'), desigIn = document.getElementById('desig');
+const TEAM = 'Managerium';   // fixed line under the designation
+const bg = new Image();
+let photo = null, work = null, base = 1, z = 1, ox = 0, oy = 0, downloads = null, pending = false;
+function requestDraw() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; draw(); }); } }
+
+bg.onload = draw; bg.src = 'post-bg.png';
+Promise.all([document.fonts.load(FONT(62)), document.fonts.load(FONT(42, 700)), document.fonts.load(FONT(40, 400)), document.fonts.load('700 76px "Noto Sans Bengali"', 'নাম')]).then(requestDraw, requestDraw);
+
+function slotPath(g) {
+  g.beginPath();
+  if (g.roundRect) g.roundRect(SL.x, SL.y, SL.w, SL.h, SL.r);
+  else g.rect(SL.x, SL.y, SL.w, SL.h);
+}
+function clamp() {
+  if (!photo) return;
+  const w = photo.width * base * z, h = photo.height * base * z;
+  ox = w >= SL.w ? Math.min(SL.x, Math.max(SL.x + SL.w - w, ox)) : Math.max(SL.x, Math.min(SL.x + SL.w - w, ox));
+  oy = h >= SL.h ? Math.min(SL.y, Math.max(SL.y + SL.h - h, oy)) : Math.max(SL.y, Math.min(SL.y + SL.h - h, oy));
+}
+function paint(g, img, final = false) {
+  g.clearRect(0, 0, S, S);
+  if (bg.complete && bg.naturalWidth) g.drawImage(bg, 0, 0, S, S);
+  if (photo) {
+    g.save(); slotPath(g); g.clip();
+    g.fillStyle = '#EEF2F8'; g.fillRect(SL.x, SL.y, SL.w, SL.h);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(img, ox, oy, photo.width * base * z, photo.height * base * z);
+    g.restore();
+  }
+  slotPath(g); g.lineWidth = SL.b; g.strokeStyle = '#183870'; g.stroke();
+  const txt = nameIn.value.trim().toUpperCase();
+  let px = NM.size; g.font = FONT(px);
+  const shown = txt || 'YOUR NAME';
+  // Safety net only: the 22-character limit keeps real names at full size; this never shrinks normal text.
+  while (g.measureText(shown).width > NM.maxw && px > 40) { px -= 2; g.font = FONT(px); }
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = txt ? NM.color : '#C3CCDA';
+  g.fillText(shown, NM.cx, NM.base);
+  // With a designation: divider, designation (bold) and "Managerium" (regular), as in the reference layout.
+  // Without one: the name stands alone.
+  const desig = desigIn.value.trim();
+  if (!desig) return;
+  g.fillStyle = NM.color; g.fillRect(NM.cx - DIV.half, DIV.y, DIV.half * 2, 3);
+  [[desig, DS], [TEAM, TM]].forEach(([t, st]) => {
+    let fs = st.size; g.font = FONT(fs, st.weight);
+    while (g.measureText(t).width > NM.maxw && fs > 30) { fs -= 2; g.font = FONT(fs, st.weight); }   // safety net only
+    g.fillStyle = '#2B3445';
+    g.fillText(t, NM.cx, st.base);
+  });
+}
+function draw() { paint(ctx, work || photo); }
+function setZoom(nz, cx = SL.x + SL.w / 2, cy = SL.y + SL.h / 2) {
+  nz = Math.min(4, Math.max(0.5, nz));
+  const k = nz / z;
+  ox = cx - (cx - ox) * k; oy = cy - (cy - oy) * k; z = nz;
+  zoom.value = z; zv.textContent = Math.round(z * 100) + '%';
+  clamp(); requestDraw();
+}
+function centre() {
+  z = 1; base = Math.max(SL.w / photo.width, SL.h / photo.height);
+  ox = SL.x + (SL.w - photo.width * base) / 2;
+  oy = SL.y + (SL.h - photo.height * base) / 2;
+  zoom.value = 1; zv.textContent = '100%'; draw();
+}
+function load(f) {
+  if (!f || !f.type.startsWith('image/')) { status.textContent = 'Please choose an image file (JPG or PNG).'; return; }
+  const img = new Image();
+  img.onload = () => {
+    photo = img;
+    const m = Math.max(img.width, img.height), cap = 2400;   // lighter copy for the live preview only
+    if (m > cap) {
+      work = document.createElement('canvas');
+      work.width = Math.round(img.width * cap / m); work.height = Math.round(img.height * cap / m);
+      const g = work.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, work.width, work.height);
+    } else work = null;
+    centre();
+    view.classList.add('has');
+    zoom.disabled = false; document.getElementById('reset').disabled = false; dl.disabled = false;
+    status.className = 'msg';
+    status.textContent = Math.min(img.width, img.height) < 900
+      ? 'This photo is small (' + img.width + ' x ' + img.height + ' px), so it may look soft. A larger original photo will look sharper.'
+      : '';
+  };
+  img.onerror = () => { status.textContent = 'That image could not be opened. Try a JPG or PNG.'; };
+  img.src = URL.createObjectURL(f);
+}
+
+document.getElementById('pick').onclick = () => file.click();
+const drop = document.getElementById('drop');
+drop.onclick = () => file.click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } };
+file.onchange = () => { load(file.files[0]); file.value = ''; };
+view.addEventListener('dragover', e => { e.preventDefault(); view.classList.add('over'); });
+view.addEventListener('dragleave', () => view.classList.remove('over'));
+view.addEventListener('drop', e => { e.preventDefault(); view.classList.remove('over'); load(e.dataTransfer.files[0]); });
+const counts = [[nameIn, document.getElementById('nameCount')], [desigIn, document.getElementById('desigCount')]];
+function updateCounts() {
+  for (const [el, out] of counts) {
+    const n = el.value.length, max = el.maxLength;
+    out.textContent = n + ' / ' + max + ' characters' + (n >= max ? ' (limit reached)' : '');
+    out.classList.toggle('full', n >= max);
+  }
+}
+for (const el of [nameIn, desigIn]) el.addEventListener('input', () => { updateCounts(); requestDraw(); });
+zoom.oninput = () => setZoom(+zoom.value);
+document.getElementById('reset').onclick = () => photo && centre();
+
+// Drag and pinch (anywhere on the preview moves the photo inside its frame)
+const pts = new Map(); let pinch0 = 0, z0 = 1;
+const scale = () => S / view.clientWidth;
+function local(e) { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * scale(), (e.clientY - r.top) * scale()]; }
+view.addEventListener('pointerdown', e => {
+  if (!photo) return;
+  view.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); view.classList.add('drag');
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = z; }
+});
+view.addEventListener('pointermove', e => {
+  if (!photo || !pts.has(e.pointerId)) return;
+  const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 1) {
+    ox += (e.clientX - prev[0]) * scale(); oy += (e.clientY - prev[1]) * scale(); clamp(); requestDraw();
+  } else if (pts.size === 2 && pinch0) {
+    const [a, b] = [...pts.values()];
+    setZoom(z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0);
+  }
+});
+const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; if (!pts.size) view.classList.remove('drag'); };
+view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+view.addEventListener('wheel', e => { if (!photo) return; e.preventDefault(); const [x, y] = local(e); setZoom(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08), x, y); }, { passive: false });
+
+// Saving
+const box = document.getElementById('saveBox'), boxImg = document.getElementById('saveImg');
+let resetOnClose = false;
+document.getElementById('closeBox').onclick = () => { box.classList.remove('on'); if (resetOnClose) { resetOnClose = false; resetForm(); } };
+function showFallback(blob) { boxImg.src = URL.createObjectURL(blob); box.classList.add('on'); }
+async function offer(blob, fname) {
+  status.className = 'msg';
+  if (!downloads) {
+    if (!(window.claude && claude.use)) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      status.textContent = 'Downloaded. Share it as a post and celebrate with the team!';
+      return 'done';
+    }
+    showFallback(blob); return 'fallback';
+  }
+  try { await downloads.save({ filename: fname, data: blob }); status.textContent = 'Saved. Share it as a post and celebrate with the team!'; return 'done'; }
+  catch (err) {
+    const c = err && err.code;
+    if (c === 'declined') status.textContent = 'Download cancelled.';
+    else if (c === 'rate_limited') status.textContent = 'Please wait a moment and try again.';
+    else { showFallback(blob); return 'fallback'; }
+    return false;
+  }
+}
+function canvasBlob(c) { return new Promise(res => c.toBlob(res, 'image/png')); }
+function stepDown(img, tw, th) {   // shrink big photos in halving steps for a clean, sharp result
+  let src = img, w = img.width, h = img.height;
+  while (w / 2 >= tw && h / 2 >= th) {
+    const c = document.createElement('canvas'); c.width = Math.round(w / 2); c.height = Math.round(h / 2);
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(src, 0, 0, c.width, c.height); src = c; w = c.width; h = c.height;
+  }
+  return src;
+}
+// After a successful download, clear everything for the next person.
+function resetForm() {
+  photo = null; work = null; z = 1; ox = oy = 0;
+  view.classList.remove('has');
+  zoom.value = 1; zv.textContent = '100%'; zoom.disabled = true;
+  document.getElementById('reset').disabled = true; dl.disabled = true;
+  nameIn.value = ''; desigIn.value = ''; updateCounts();
+  file.value = ''; draw();
+}
+dl.onclick = async () => {
+  if (!photo) return;
+  if (!nameIn.value.trim()) {
+    status.className = 'msg err'; status.textContent = 'Please write your name first.'; nameIn.focus(); return;
+  }
+  dl.disabled = true; const t = dl.textContent; dl.textContent = 'Preparing high-quality image...';
+  let result = false;
+  try {
+    await document.fonts.ready;
+    const c = document.createElement('canvas'); c.width = c.height = S;
+    paint(c.getContext('2d'), stepDown(photo, photo.width * base * z, photo.height * base * z), true);
+    const slug = nameIn.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    result = await offer(await canvasBlob(c), 'managerium-5-years' + (slug ? '-' + slug : '') + '.png');
+  } finally { dl.textContent = t; dl.disabled = !photo; }
+  if (result === 'done') { resetForm(); status.textContent += ' The form is cleared for your next picture.'; showToast('Share it as a post and celebrate with the team! The form is cleared for your next picture.'); }
+  else if (result === 'fallback') resetOnClose = true;
+};
+
+if (window.claude && claude.use) claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+}
+</script>
+</body>
+</html>
